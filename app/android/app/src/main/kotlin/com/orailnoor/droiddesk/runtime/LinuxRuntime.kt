@@ -505,13 +505,7 @@ class LinuxRuntime(private val context: Context) {
             val wrapper = """
                 #!/system/bin/sh
                 export PATH="${prefixDir.absolutePath}/bin:${'$'}PATH"
-                export LD_LIBRARY_PATH="${prefixDir.absolutePath}/lib${'$'}{LD_LIBRARY_PATH:+:${'$'}LD_LIBRARY_PATH}"
-                export LD_PRELOAD="${prefixDir.absolutePath}/lib/libsocket_hook.so${'$'}{LD_PRELOAD:+:${'$'}LD_PRELOAD}"
-                # dpkg requires admindir to be inside root. Strip any caller-provided
-                # --root/--admindir (and their values) and prepend our own before any
-                # trailing filenames/apt separators so dpkg parses them as options.
-                caller_dir="${'$'}PWD"
-                args=""
+                export LD_LIBRARY_PATH="${dpkgReal.absolutePath}" --force-not-root --force-script-chrootless --force-confdef --force-confold --root="${dpkgRoot.absolutePath}" --admindir="${dpkgRoot.absolutePath}/var/lib/dpkg" ${'$'}args
                 while [ ${'$'}# -gt 0 ]; do
                     case "${'$'}1" in
                         --admindir=*|--root=*)
